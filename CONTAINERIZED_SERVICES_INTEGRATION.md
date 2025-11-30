@@ -1,0 +1,1101 @@
+# Containerized Services Integration Guide
+
+## Overview
+
+This document outlines how to incorporate **ComfyUI** and **AIDreamBees** as containerized services that users can deploy privately for their instances within the decentralized compute cluster platform. These services extend the platform's capabilities by providing specialized AI inference workflows and management interfaces.
+
+> **Note**: For detailed information about the container orchestrator that manages these services, see [CONTAINER_ORCHESTRATOR.md](./CONTAINER_ORCHESTRATOR.md).
+
+### Service Roles
+
+- **ComfyUI**: The inference engine that executes AI workflows and generates images
+- **AIDreamBees**: The whitelabel server that provides user interfaces, workflow management, and API endpoints
+- **Container Orchestrator**: Manages the lifecycle, scaling, and health of both services (see [CONTAINER_ORCHESTRATOR.md](./CONTAINER_ORCHESTRATOR.md))
+
+## Table of Contents
+
+1. [Architecture Overview](#architecture-overview)
+2. [ComfyUI Integration](#comfyui-integration)
+3. [AIDreamBees Integration](#aidreambees-integration)
+4. [Deployment Strategies](#deployment-strategies)
+5. [Service Orchestration](#service-orchestration)
+6. [Configuration & Environment](#configuration--environment)
+7. [Integration Patterns](#integration-patterns)
+8. [Private Instance Deployment](#private-instance-deployment)
+9. [Security Considerations](#security-considerations)
+10. [Monitoring & Observability](#monitoring--observability)
+
+---
+
+## Architecture Overview
+
+### System Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│         Decentralized Compute Cluster Platform               │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  ┌──────────────────┐      ┌──────────────────┐            │
+│  │  Solana Program  │      │   Coordinator    │            │
+│  │  (On-Chain)      │◄────►│   Service       │            │
+│  └──────────────────┘      └──────────────────┘            │
+│         │                            │                       │
+│         │                            │                       │
+│         ▼                            ▼                       │
+│  ┌──────────────────────────────────────────┐              │
+│  │      Provider Node Network                │              │
+│  │  ┌──────────────┐  ┌──────────────┐      │              │
+│  │  │ Provider 1   │  │ Provider 2   │  ... │              │
+│  │  │ (GPU Node)   │  │ (GPU Node)   │      │              │
+│  │  └──────────────┘  └──────────────┘      │              │
+│  └──────────────────────────────────────────┘              │
+│         │                                                    │
+│         │ Containerized Services                            │
+│         │                                                    │
+│  ┌──────┴──────────────────────────────────────┐           │
+│  │  Private Instance Services                  │           │
+│  │  ┌──────────────┐  ┌──────────────┐         │           │
+│  │  │  ComfyUI     │  │ AIDreamBees  │         │           │
+│  │  │  Container   │  │  Container   │         │           │
+│  │  └──────────────┘  └──────────────┘         │           │
+│  └─────────────────────────────────────────────┘           │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Service Architecture
+
+1. **ComfyUI (Inference Engine)**: Specialized visual AI engine for Stable Diffusion workflows
+   - Provides advanced node-based workflow execution
+   - Handles complex image generation pipelines
+   - Exposes REST API for programmatic access
+   - **Role**: Primary inference execution engine
+
+2. **AIDreamBees (Whitelabel Server)**: Full-stack Django application for AI content generation
+   - Manages user workflows and generation history
+   - Provides web UI and REST API
+   - Integrates with ComfyUI and external AI services
+   - **Role**: User-facing whitelabel server
+
+3. **Container Orchestrator**: Manages container lifecycle and orchestration
+   - Handles service deployment, scaling, and health monitoring
+   - Integrates with Solana program for on-chain coordination
+   - Manages resource allocation and load balancing
+   - **Role**: Container lifecycle management (see [CONTAINER_ORCHESTRATOR.md](./CONTAINER_ORCHESTRATOR.md))
+
+4. **Decentralized Compute Cluster**: Platform orchestration
+   - Manages job matching and execution
+   - Handles on-chain payments and state
+   - Coordinates model distribution and caching
+
+---
+
+## ComfyUI Integration
+
+### Overview
+
+ComfyUI is a powerful visual AI engine that enables complex Stable Diffusion workflows through a node-based interface. When containerized, it can run in headless mode, exposing only its API endpoints for integration with the decentralized compute cluster.
+
+### Containerization Strategy
+
+#### Dockerfile Structure
+
+```dockerfile
+# ComfyUI Headless Container
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1
+ENV COMFYUI_HEADLESS=1
+ENV COMFYUI_PORT=8188
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    wget \
+    curl \
+    build-essential \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    libgomp1 \
+    libgl1-mesa-glx \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Install Python dependencies
+COPY requirements-headless.txt requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy ComfyUI source
+COPY . .
+
+# Create necessary directories
+RUN mkdir -p models input output temp
+
+# Expose API port
+EXPOSE 8188
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+    CMD curl -f http://localhost:8188/system_stats || exit 1
+
+# Start in headless mode
+CMD ["python", "main.py", "--headless", "--listen", "0.0.0.0", "--port", "8188"]
+```
+
+### Integration Points
+
+#### 1. API Endpoint Integration
+
+ComfyUI exposes a REST API that can be integrated with the decentralized compute cluster:
+
+```python
+# Example: ComfyUI API Client for Provider Node
+class ComfyUIProvider:
+    def __init__(self, comfyui_endpoint: str):
+        self.endpoint = comfyui_endpoint
+        self.client = httpx.AsyncClient()
+    
+    async def execute_workflow(self, workflow_json: dict) -> dict:
+        """Execute a ComfyUI workflow via API"""
+        # 1. Submit workflow
+        response = await self.client.post(
+            f"{self.endpoint}/prompt",
+            json={"prompt": workflow_json}
+        )
+        prompt_id = response.json()["prompt_id"]
+        
+        # 2. Poll for completion
+        while True:
+            status = await self.client.get(
+                f"{self.endpoint}/history/{prompt_id}"
+            )
+            if status.json()["status"] == "completed":
+                break
+            await asyncio.sleep(1)
+        
+        # 3. Retrieve results
+        result = await self.client.get(
+            f"{self.endpoint}/output/{prompt_id}"
+        )
+        return result.json()
+```
+
+#### 2. Workflow as Inference Function
+
+ComfyUI workflows can be wrapped as Modal-compatible functions:
+
+```python
+from solana_inference import InferenceApp, Image
+
+app = InferenceApp("comfyui-service")
+
+# Define ComfyUI container image
+comfyui_image = Image.debian_slim().pip_install(
+    "torch", "torchvision", "diffusers", "transformers"
+)
+
+@app.function(
+    image=comfyui_image,
+    gpu="A10G",
+    model="runwayml/stable-diffusion-v1-5"
+)
+def generate_with_comfyui(prompt: str, workflow_template: str):
+    """Execute ComfyUI workflow for image generation"""
+    import requests
+    
+    # Load ComfyUI workflow template
+    workflow = load_workflow_template(workflow_template)
+    
+    # Inject prompt into workflow
+    workflow = inject_prompt(workflow, prompt)
+    
+    # Execute via ComfyUI API
+    comfyui = ComfyUIProvider("http://localhost:8188")
+    result = comfyui.execute_workflow(workflow)
+    
+    return result
+```
+
+#### 3. Model Caching Integration
+
+ComfyUI models can leverage the platform's model caching system:
+
+```python
+# ComfyUI model paths mapped to platform volumes
+MODEL_PATHS = {
+    "checkpoints": "/cache/models/checkpoints",  # Platform volume
+    "loras": "/cache/models/loras",
+    "vae": "/cache/models/vae",
+    "controlnet": "/cache/models/controlnet",
+}
+
+# Models are automatically cached by the platform
+# ComfyUI reads from cached volumes
+```
+
+### Deployment Configuration
+
+#### Docker Compose for Private Instance
+
+```yaml
+version: '3.8'
+
+services:
+  comfyui:
+    build:
+      context: /path/to/ComfyUI
+      dockerfile: Dockerfile.headless
+    container_name: comfyui-private
+    ports:
+      - "8188:8188"
+    volumes:
+      - comfyui_models:/app/models
+      - comfyui_output:/app/output
+      - comfyui_input:/app/input
+    environment:
+      - COMFYUI_PORT=8188
+      - HUGGINGFACE_HUB_TOKEN=${HUGGINGFACE_HUB_TOKEN}
+      - CIVITAI_API_KEY=${CIVITAI_API_KEY}
+    restart: unless-stopped
+    networks:
+      - compute_cluster_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8188/system_stats"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  comfyui_models:
+  comfyui_output:
+  comfyui_input:
+
+networks:
+  compute_cluster_network:
+    external: true
+```
+
+---
+
+## AIDreamBees Integration
+
+### Overview
+
+AIDreamBees is a Django-based full-stack application that provides workflow management, user interfaces, and API endpoints for AI content generation. It can serve as a management layer on top of the decentralized compute cluster.
+
+### Containerization Strategy
+
+#### Dockerfile Structure
+
+```dockerfile
+# AIDreamBees Backend Container
+FROM python:3.11-slim
+
+# Set metadata
+LABEL org.opencontainers.image.title="AIDreamBees Backend API"
+LABEL org.opencontainers.image.description="AI content generation management platform"
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libpq-dev \
+    postgresql-client \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create application user
+RUN groupadd -r appuser && useradd --no-log-init -r -g appuser appuser
+
+WORKDIR /app
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app \
+    DJANGO_SETTINGS_MODULE=config.settings.production
+
+# Install Python dependencies
+COPY backend/requirements/ backend/requirements/
+RUN pip install --no-cache-dir -r backend/requirements/production.txt
+
+# Create directories
+RUN mkdir -p logs media staticfiles && \
+    chown -R appuser:appuser /app
+
+# Copy application
+COPY --chown=appuser:appuser backend/ /app/
+
+# Collect static files
+RUN python manage.py collectstatic --noinput
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=15s --retries=3 \
+    CMD curl -f http://localhost:8000/api/health/ || exit 1
+
+USER appuser
+
+EXPOSE 8000
+CMD ["/app/deployment/start.sh"]
+```
+
+### Integration Points
+
+#### 1. Platform SDK Integration
+
+AIDreamBees can use the decentralized compute cluster SDK:
+
+```python
+# backend/apps/comfyui/integrations.py
+from solana_inference import InferenceApp
+
+class DecentralizedComputeClient:
+    def __init__(self, rpc_url: str, wallet_path: str):
+        self.app = InferenceApp("aidreambees-app")
+        self.rpc_url = rpc_url
+        self.wallet_path = wallet_path
+    
+    async def submit_generation_job(
+        self,
+        workflow: dict,
+        model: str,
+        gpu_type: str = "A10G"
+    ) -> str:
+        """Submit job to decentralized compute cluster"""
+        # Wrap workflow as inference function
+        @self.app.function(gpu=gpu_type, model=model)
+        def execute_workflow(workflow_data: dict):
+            # Execute ComfyUI workflow
+            return execute_comfyui_workflow(workflow_data)
+        
+        # Submit job
+        result = await execute_workflow.remote(workflow)
+        return result
+```
+
+#### 2. Workflow Management
+
+AIDreamBees manages workflows that can be executed on the platform:
+
+```python
+# backend/apps/workflows/models.py
+from django.db import models
+
+class WorkflowTemplate(models.Model):
+    """ComfyUI workflow template"""
+    name = models.CharField(max_length=255)
+    description = models.TextField()
+    workflow_json = models.JSONField()
+    model_requirements = models.JSONField(default=list)
+    gpu_requirements = models.CharField(max_length=50)
+    
+    def execute_on_platform(self, user_input: dict) -> dict:
+        """Execute workflow on decentralized compute cluster"""
+        client = DecentralizedComputeClient(
+            rpc_url=settings.SOLANA_RPC_URL,
+            wallet_path=settings.WALLET_PATH
+        )
+        
+        # Inject user input into workflow
+        workflow = self.inject_input(self.workflow_json, user_input)
+        
+        # Submit to platform
+        return client.submit_generation_job(
+            workflow=workflow,
+            model=self.model_requirements[0],
+            gpu_type=self.gpu_requirements
+        )
+```
+
+#### 3. User Interface Integration
+
+AIDreamBees provides a web interface that can interact with the platform:
+
+```python
+# backend/apps/frontend/views.py
+from django.views.decorators.http import require_http_methods
+from django.http import JsonResponse
+
+@require_http_methods(["POST"])
+def generate_image(request):
+    """Generate image using decentralized compute cluster"""
+    prompt = request.POST.get("prompt")
+    workflow_id = request.POST.get("workflow_id")
+    
+    # Get workflow template
+    workflow = WorkflowTemplate.objects.get(id=workflow_id)
+    
+    # Execute on platform
+    result = workflow.execute_on_platform({
+        "prompt": prompt
+    })
+    
+    # Save generation to database
+    generation = Generation.objects.create(
+        user=request.user,
+        workflow=workflow,
+        result_url=result["image_url"],
+        status="completed"
+    )
+    
+    return JsonResponse({
+        "success": True,
+        "generation_id": generation.id,
+        "image_url": result["image_url"]
+    })
+```
+
+### Deployment Configuration
+
+#### Docker Compose for Private Instance
+
+```yaml
+version: '3.8'
+
+services:
+  aidreambees:
+    build:
+      context: /path/to/AIDreamBees
+      dockerfile: backend/deployment/Dockerfile.fly
+    container_name: aidreambees-private
+    ports:
+      - "8000:8000"
+    volumes:
+      - aidreambees_media:/app/media
+      - aidreambees_static:/app/staticfiles
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=${SECRET_KEY}
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - SOLANA_RPC_URL=${SOLANA_RPC_URL}
+      - WALLET_PATH=${WALLET_PATH}
+    depends_on:
+      - redis
+      - postgres
+    restart: unless-stopped
+    networks:
+      - compute_cluster_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health/"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    container_name: aidreambees-redis
+    volumes:
+      - redis_data:/data
+    networks:
+      - compute_cluster_network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: aidreambees-postgres
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - compute_cluster_network
+
+volumes:
+  aidreambees_media:
+  aidreambees_static:
+  redis_data:
+  postgres_data:
+
+networks:
+  compute_cluster_network:
+    external: true
+```
+
+---
+
+## Deployment Strategies
+
+### Strategy 1: Provider-Side Deployment
+
+Deploy services directly on provider nodes alongside GPU inference:
+
+```
+Provider Node
+├── GPU Inference Engine
+├── ComfyUI Container (Port 8188)
+├── AIDreamBees Container (Port 8000)
+└── Model Cache Volumes
+```
+
+**Advantages:**
+- Low latency (services co-located with GPU)
+- Efficient resource utilization
+- Direct access to cached models
+
+**Use Cases:**
+- High-throughput generation workflows
+- Real-time interactive applications
+- Private provider instances
+
+### Strategy 2: Separate Service Layer
+
+Deploy services in a dedicated service layer, separate from provider nodes:
+
+```
+Service Layer
+├── ComfyUI Service (Load Balanced)
+├── AIDreamBees Service (Load Balanced)
+└── API Gateway
+
+Provider Network
+└── GPU Inference Nodes
+```
+
+**Advantages:**
+- Independent scaling
+- Better isolation
+- Centralized management
+
+**Use Cases:**
+- Multi-tenant deployments
+- Enterprise deployments
+- High availability requirements
+
+### Strategy 3: Hybrid Deployment
+
+Combine both strategies for optimal performance:
+
+```
+┌─────────────────────────────────────┐
+│  Service Layer (Public APIs)       │
+│  - AIDreamBees (Management)        │
+│  - API Gateway                      │
+└──────────────┬──────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────┐
+│  Provider Network                   │
+│  - ComfyUI (Per Provider)           │
+│  - GPU Inference                    │
+└─────────────────────────────────────┘
+```
+
+---
+
+## Service Orchestration
+
+### Integration with Solana Program
+
+Services can register themselves on-chain and be discovered by the platform:
+
+```rust
+// Solana Program: Service Registry
+#[account]
+pub struct ServiceRegistry {
+    pub service_id: String,
+    pub service_type: ServiceType,
+    pub endpoint: String,
+    pub capabilities: Vec<String>,
+    pub provider_pubkey: Pubkey,
+    pub registered_at: i64,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
+pub enum ServiceType {
+    ComfyUI,
+    AIDreamBees,
+    Custom(String),
+}
+
+// Register service
+pub fn register_service(
+    ctx: Context<RegisterService>,
+    service_type: ServiceType,
+    endpoint: String,
+    capabilities: Vec<String>,
+) -> Result<()> {
+    let service = &mut ctx.accounts.service_registry;
+    service.service_type = service_type;
+    service.endpoint = endpoint;
+    service.capabilities = capabilities;
+    service.provider_pubkey = ctx.accounts.provider.key();
+    service.registered_at = Clock::get()?.unix_timestamp;
+    Ok(())
+}
+```
+
+### Service Discovery
+
+Clients can discover available services:
+
+```python
+# Client SDK: Service Discovery
+class ServiceDiscovery:
+    def __init__(self, program: Program):
+        self.program = program
+    
+    async def find_comfyui_services(self) -> List[ServiceInfo]:
+        """Find available ComfyUI services"""
+        services = await self.program.account["ServiceRegistry"].all()
+        return [
+            s for s in services
+            if s.service_type == ServiceType.ComfyUI
+        ]
+    
+    async def find_aidreambees_services(self) -> List[ServiceInfo]:
+        """Find available AIDreamBees services"""
+        services = await self.program.account["ServiceRegistry"].all()
+        return [
+            s for s in services
+            if s.service_type == ServiceType.AIDreamBees
+        ]
+```
+
+---
+
+## Configuration & Environment
+
+### Environment Variables
+
+#### ComfyUI Container
+
+```bash
+# ComfyUI Configuration
+COMFYUI_PORT=8188
+COMFYUI_HEADLESS=1
+HUGGINGFACE_HUB_TOKEN=your_token_here
+CIVITAI_API_KEY=your_key_here
+
+# Model Paths (mapped to platform volumes)
+MODELS_CHECKPOINTS_PATH=/cache/models/checkpoints
+MODELS_LORAS_PATH=/cache/models/loras
+MODELS_VAE_PATH=/cache/models/vae
+
+# Platform Integration
+SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
+PROVIDER_WALLET_PATH=/app/wallet.json
+```
+
+#### AIDreamBees Container
+
+```bash
+# Django Configuration
+DEBUG=False
+SECRET_KEY=your_secret_key
+ALLOWED_HOSTS=localhost,aidreambees.example.com
+
+# Database
+DATABASE_URL=postgresql://user:pass@postgres:5432/aidreambees
+
+# Redis
+REDIS_URL=redis://redis:6379/0
+
+# Platform Integration
+SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
+WALLET_PATH=/app/wallet.json
+PLATFORM_PROGRAM_ID=your_program_id
+
+# External Services
+COMFYUI_ENDPOINT=http://comfyui:8188
+RUNPOD_API_KEY=your_key_here
+```
+
+### Volume Mounts
+
+Services can share volumes with the platform for model caching:
+
+```yaml
+volumes:
+  # Platform-managed model cache
+  platform_model_cache:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=platform-storage,nolock,soft
+      device: ":/models"
+
+  # Service-specific storage
+  comfyui_output:
+    driver: local
+  aidreambees_media:
+    driver: local
+```
+
+---
+
+## Integration Patterns
+
+### Pattern 1: Direct API Integration
+
+ComfyUI and AIDreamBees communicate directly via REST APIs:
+
+```python
+# AIDreamBees calls ComfyUI directly
+class ComfyUIIntegration:
+    def __init__(self, endpoint: str):
+        self.endpoint = endpoint
+    
+    async def generate_image(self, workflow: dict) -> dict:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                f"{self.endpoint}/prompt",
+                json={"prompt": workflow}
+            )
+            return response.json()
+```
+
+### Pattern 2: Platform-Mediated Integration
+
+Services communicate through the decentralized compute cluster:
+
+```python
+# AIDreamBees submits job to platform
+# Platform routes to ComfyUI provider
+class PlatformMediatedIntegration:
+    def __init__(self, platform_client: InferenceApp):
+        self.platform = platform_client
+    
+    async def generate_image(self, workflow: dict) -> dict:
+        # Submit to platform
+        result = await self.platform.submit_job(
+            workflow=workflow,
+            service_type="comfyui"
+        )
+        return result
+```
+
+### Pattern 3: Event-Driven Integration
+
+Services communicate via events on the blockchain:
+
+```rust
+// Solana Program: Event Emission
+pub fn submit_workflow_job(
+    ctx: Context<SubmitWorkflow>,
+    workflow: WorkflowData,
+) -> Result<()> {
+    // Emit event for service to pick up
+    emit!(WorkflowJobSubmitted {
+        job_id: ctx.accounts.job.key(),
+        workflow: workflow,
+        service_type: ServiceType::ComfyUI,
+    });
+    Ok(())
+}
+```
+
+---
+
+## Private Instance Deployment
+
+### User Deployment Flow
+
+1. **Service Registration**
+   ```bash
+   # User registers their private instance
+   solana-inference register-service \
+     --type comfyui \
+     --endpoint https://user-instance.com/comfyui \
+     --capabilities "image-generation,workflow-execution"
+   ```
+
+2. **Container Deployment**
+   ```bash
+   # User deploys containers
+   docker-compose up -d
+   ```
+
+3. **Platform Integration**
+   ```python
+   # User configures integration
+   from solana_inference import InferenceApp
+   
+   app = InferenceApp("user-private-instance")
+   
+   # Services are automatically discovered
+   comfyui_service = app.discover_service("comfyui")
+   ```
+
+### Private Instance Architecture
+
+```
+User's Private Infrastructure
+├── ComfyUI Container
+│   ├── Exposed on user's domain
+│   ├── Authenticated access
+│   └── Integrated with platform
+│
+├── AIDreamBees Container
+│   ├── User management
+│   ├── Workflow templates
+│   └── Generation history
+│
+└── Platform Integration
+    ├── Service registry (on-chain)
+    ├── Job submission (on-chain)
+    └── Payment processing (on-chain)
+```
+
+### Access Control
+
+Private instances can implement access control:
+
+```python
+# AIDreamBees: API Authentication
+from rest_framework.permissions import IsAuthenticated
+
+class GenerationViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated]
+    
+    def create(self, request):
+        # User must be authenticated
+        # Job submitted to platform with user's wallet
+        pass
+```
+
+---
+
+## Security Considerations
+
+### 1. Container Security
+
+- **Non-root users**: Both services run as non-root users
+- **Minimal base images**: Use slim Python images
+- **Secret management**: Use environment variables or secrets management
+- **Network isolation**: Use Docker networks for service isolation
+
+### 2. API Security
+
+- **Authentication**: Implement API key or OAuth authentication
+- **Rate limiting**: Prevent abuse
+- **Input validation**: Validate all user inputs
+- **HTTPS**: Use TLS for all communications
+
+### 3. Platform Integration Security
+
+- **Wallet security**: Secure private keys
+- **Transaction signing**: Use hardware wallets when possible
+- **Access control**: Implement proper authorization
+
+### 4. Data Privacy
+
+- **User data**: Encrypt sensitive user data
+- **Model data**: Secure model storage
+- **Logging**: Avoid logging sensitive information
+
+---
+
+## Monitoring & Observability
+
+### Health Checks
+
+Both services implement health check endpoints:
+
+```python
+# ComfyUI Health Check
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "version": COMFYUI_VERSION,
+        "models_loaded": get_loaded_models_count()
+    }
+
+# AIDreamBees Health Check
+@api_view(['GET'])
+def health_check(request):
+    return JsonResponse({
+        "status": "healthy",
+        "database": check_database(),
+        "redis": check_redis(),
+        "platform": check_platform_connection()
+    })
+```
+
+### Metrics Collection
+
+Services can expose metrics for monitoring:
+
+```python
+# Prometheus metrics
+from prometheus_client import Counter, Histogram
+
+generation_requests = Counter(
+    'comfyui_generation_requests_total',
+    'Total generation requests'
+)
+
+generation_duration = Histogram(
+    'comfyui_generation_duration_seconds',
+    'Generation duration'
+)
+```
+
+### Logging
+
+Structured logging for observability:
+
+```python
+import structlog
+
+logger = structlog.get_logger()
+
+logger.info(
+    "workflow_executed",
+    workflow_id=workflow_id,
+    duration=duration,
+    model=model_name,
+    gpu_type=gpu_type
+)
+```
+
+---
+
+## Example Deployment
+
+### Complete Docker Compose Setup
+
+```yaml
+version: '3.8'
+
+services:
+  # ComfyUI Service
+  comfyui:
+    build:
+      context: /path/to/ComfyUI
+      dockerfile: Dockerfile.headless
+    container_name: comfyui-private
+    ports:
+      - "8188:8188"
+    volumes:
+      - platform_models:/cache/models
+      - comfyui_output:/app/output
+    environment:
+      - COMFYUI_PORT=8188
+      - HUGGINGFACE_HUB_TOKEN=${HUGGINGFACE_HUB_TOKEN}
+    networks:
+      - compute_cluster
+    restart: unless-stopped
+
+  # AIDreamBees Service
+  aidreambees:
+    build:
+      context: /path/to/AIDreamBees
+      dockerfile: backend/deployment/Dockerfile.fly
+    container_name: aidreambees-private
+    ports:
+      - "8000:8000"
+    volumes:
+      - aidreambees_media:/app/media
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - SOLANA_RPC_URL=${SOLANA_RPC_URL}
+      - COMFYUI_ENDPOINT=http://comfyui:8188
+    depends_on:
+      - comfyui
+      - postgres
+      - redis
+    networks:
+      - compute_cluster
+    restart: unless-stopped
+
+  # Supporting Services
+  postgres:
+    image: postgres:15-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    networks:
+      - compute_cluster
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    networks:
+      - compute_cluster
+
+volumes:
+  platform_models:
+    external: true  # Managed by platform
+  comfyui_output:
+  aidreambees_media:
+  postgres_data:
+  redis_data:
+
+networks:
+  compute_cluster:
+    external: true  # Platform network
+```
+
+### Deployment Script
+
+```bash
+#!/bin/bash
+# deploy-private-instance.sh
+
+set -e
+
+echo "🚀 Deploying private instance services..."
+
+# 1. Build containers
+docker-compose build
+
+# 2. Start services
+docker-compose up -d
+
+# 3. Wait for health checks
+echo "⏳ Waiting for services to be healthy..."
+sleep 30
+
+# 4. Register services on-chain
+echo "📝 Registering services on-chain..."
+solana-inference register-service \
+  --type comfyui \
+  --endpoint http://localhost:8188 \
+  --capabilities "image-generation"
+
+solana-inference register-service \
+  --type aidreambees \
+  --endpoint http://localhost:8000 \
+  --capabilities "workflow-management,user-interface"
+
+echo "✅ Private instance deployed successfully!"
+echo "   ComfyUI: http://localhost:8188"
+echo "   AIDreamBees: http://localhost:8000"
+```
+
+---
+
+## Conclusion
+
+This guide provides a comprehensive approach to integrating ComfyUI and AIDreamBees as containerized services within the decentralized compute cluster platform. By following these patterns, users can:
+
+1. **Deploy private instances** of specialized AI services
+2. **Integrate seamlessly** with the platform's orchestration
+3. **Leverage platform features** like model caching and payment processing
+4. **Maintain security and isolation** while benefiting from decentralization
+
+The architecture supports multiple deployment strategies, from provider-side co-location to separate service layers, allowing users to choose the approach that best fits their needs.
+
+---
+
+## Additional Resources
+
+- **[Container Orchestrator](./CONTAINER_ORCHESTRATOR.md)** - Detailed orchestrator architecture and implementation
+- [ComfyUI Documentation](https://github.com/comfyanonymous/ComfyUI)
+- [AIDreamBees Backend README](../AIDreamBees/backend/README.md)
+- [Platform Architecture](./MODAL_MIRROR_ARCHITECTURE.md)
+- [Platform Features](./FEATURES.md)
+

@@ -52,6 +52,9 @@ def generate_image(prompt: str):
 
 ### Architecture
 - **[MODAL_MIRROR_ARCHITECTURE.md](./MODAL_MIRROR_ARCHITECTURE.md)** - ⭐ **NEW**: World-class Modal mirror architecture with direct HuggingFace/CivitAI integration
+- **[SOLANA_CLOUDRUN_INTEGRATION.md](./SOLANA_CLOUDRUN_INTEGRATION.md)** - ⭐ **NEW**: Seamless coordination between Solana blockchain and Google Cloud Run
+- **[CONTAINER_ORCHESTRATOR.md](./CONTAINER_ORCHESTRATOR.md)** - Container orchestrator for ComfyUI and AIDreamBees services
+- **[CONTAINERIZED_SERVICES_INTEGRATION.md](./CONTAINERIZED_SERVICES_INTEGRATION.md)** - Integration guide for containerized services
 
 ### Legacy Documentation
 - **[docs/legacy/](./docs/legacy/)** - Legacy documentation (ARCHITECTURE.md, PLAN.md, etc.) - kept for reference only
