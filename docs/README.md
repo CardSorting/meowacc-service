@@ -5,6 +5,8 @@ Welcome to the Decentralized Compute Cluster documentation. This index provides 
 ## 📚 Quick Start
 
 - **[Getting Started](../README.md)** - Main project README with quick start guide
+- **[Action-Oriented Tasks](./tasks/README.md)** - ⭐ **START HERE**: Action-oriented task documentation organized by workflow
+- **[DX Implementation Plan](./architecture/DX_IMPLEMENTATION_PLAN.md)** - Actionable implementation plan for immediate deployment
 - **[Version 1.2 Features](./roadmap/V1.2_FEATURES.md)** - Quick feature summary
 - **[Version 1.2 Roadmap](./roadmap/V1.2_ROADMAP.md)** - Detailed roadmap and planning
 
@@ -13,6 +15,7 @@ Welcome to the Decentralized Compute Cluster documentation. This index provides 
 ### Core Architecture
 - **[Modal Mirror Architecture](./architecture/MODAL_MIRROR_ARCHITECTURE.md)** - World-class Modal mirror architecture with direct HuggingFace/CivitAI integration
 - **[Features Overview](./architecture/FEATURES.md)** - Complete feature summary and capabilities
+- **[Hands-Free Developer Experience](./architecture/HANDS_FREE_DEVELOPER_EXPERIENCE.md)** - ⭐ **NEW**: Personal private API for model inference - zero configuration, automatic provisioning
 
 ### Service Architecture
 - **[Container Orchestrator](./architecture/CONTAINER_ORCHESTRATOR.md)** - Container orchestrator for managing ComfyUI and AIDreamBees services
@@ -45,8 +48,18 @@ Welcome to the Decentralized Compute Cluster documentation. This index provides 
 ```
 docs/
 ├── README.md (this file)
+├── tasks/                 # ⭐ Action-oriented task documentation
+│   ├── README.md
+│   ├── 01-setup/         # Setup and configuration tasks
+│   ├── 02-build/         # Building functions and workflows
+│   ├── 03-deploy/        # Deployment tasks
+│   ├── 04-integrate/     # Service integration tasks
+│   ├── 05-manage/        # Management and monitoring tasks
+│   └── 06-develop/       # Development and testing tasks
 ├── architecture/          # System architecture documentation
 │   ├── MODAL_MIRROR_ARCHITECTURE.md
+│   ├── DX_IMPLEMENTATION_PLAN.md
+│   ├── HANDS_FREE_DEVELOPER_EXPERIENCE.md
 │   ├── FEATURES.md
 │   └── CONTAINER_ORCHESTRATOR.md
 ├── integration/           # Integration guides
@@ -61,11 +74,13 @@ docs/
 └── legacy/               # Legacy documentation
     ├── ARCHITECTURE.md
     ├── DOCS.md
-    ├── FEATURES_V1.md
-    ├── IMPLEMENTATION.md
-    ├── INFERENCE_FOCUSED_ARCHITECTURE.md
     ├── PLAN.md
-    └── README.md
+    ├── README.md
+    └── unachievable/     # Unachievable/aspirational features
+        ├── FEATURES_V1.md
+        ├── IMPLEMENTATION.md
+        ├── INFERENCE_FOCUSED_ARCHITECTURE.md
+        └── README.md
 ```
 
 ## 🎯 Current Status
@@ -99,14 +114,20 @@ See [Version 1.2 Roadmap](./roadmap/V1.2_ROADMAP.md) for detailed planning.
 
 ### By Use Case
 
-**Setting Up Services**
-1. Read [Containerized Services Integration](./integration/CONTAINERIZED_SERVICES_INTEGRATION.md)
-2. Review [Container Orchestrator](./architecture/CONTAINER_ORCHESTRATOR.md)
-3. Configure [Solana-Cloud Run Integration](./integration/SOLANA_CLOUDRUN_INTEGRATION.md)
+**First-Time Setup**
+1. Start with [Initial Setup](./tasks/01-setup/INITIAL_SETUP.md)
+2. Configure [Environment](./tasks/01-setup/ENVIRONMENT_CONFIG.md)
+3. Create your [First Function](./tasks/02-build/CREATE_INFERENCE_FUNCTIONS.md)
 
-**Understanding Payments**
-1. Start with [Payment & Cost Coordination](./integration/PAYMENT_COST_COORDINATION.md)
-2. Review payment flow in [Solana-Cloud Run Integration](./integration/SOLANA_CLOUDRUN_INTEGRATION.md)
+**Setting Up Services**
+1. [Integrate ComfyUI](./tasks/04-integrate/INTEGRATE_COMFYUI.md)
+2. [Setup Payment System](./tasks/04-integrate/SETUP_PAYMENT_SYSTEM.md)
+3. [Deploy Containerized Services](./tasks/03-deploy/DEPLOY_CONTAINERIZED_SERVICES.md)
+
+**Managing Production**
+1. [Manage Costs](./tasks/05-manage/MANAGE_COSTS.md)
+2. [Monitor Services](./tasks/05-manage/MONITOR_SERVICES.md)
+3. Review [Payment & Cost Coordination](./integration/PAYMENT_COST_COORDINATION.md)
 
 **Planning Development**
 1. Review [Version 1.2 Roadmap](./roadmap/V1.2_ROADMAP.md)

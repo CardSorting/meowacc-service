@@ -54,6 +54,8 @@ def generate_image(prompt: str):
 
 ### Architecture
 - **[Modal Mirror Architecture](./docs/architecture/MODAL_MIRROR_ARCHITECTURE.md)** - ⭐ **World-class Modal mirror architecture** with direct HuggingFace/CivitAI integration
+- **[DX Implementation Plan](./docs/architecture/DX_IMPLEMENTATION_PLAN.md)** - ⭐ **ACTIONABLE**: Immediate implementation plan for hands-free developer experience (v1.2)
+- **[Hands-Free Developer Experience](./docs/architecture/HANDS_FREE_DEVELOPER_EXPERIENCE.md)** - Comprehensive guide to personal private API for model inference
 - **[Features Overview](./docs/architecture/FEATURES.md)** - Complete feature summary and capabilities
 - **[Container Orchestrator](./docs/architecture/CONTAINER_ORCHESTRATOR.md)** - Container orchestrator for ComfyUI and AIDreamBees services
 
