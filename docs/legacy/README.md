@@ -14,9 +14,9 @@ This folder contains legacy documentation from earlier versions of the project. 
 ## Current Documentation
 
 For current documentation, see the root directory:
-- **[../MODAL_MIRROR_ARCHITECTURE.md](../MODAL_MIRROR_ARCHITECTURE.md)** - Current comprehensive architecture
-- **[../FEATURES.md](../FEATURES.md)** - Current feature summary
-- **[../V1.2_ROADMAP.md](../V1.2_ROADMAP.md)** - Current v1.2 roadmap
+- **[../architecture/MODAL_MIRROR_ARCHITECTURE.md](../architecture/MODAL_MIRROR_ARCHITECTURE.md)** - Current comprehensive architecture
+- **[../architecture/FEATURES.md](../architecture/FEATURES.md)** - Current feature summary
+- **[../roadmap/V1.2_ROADMAP.md](../roadmap/V1.2_ROADMAP.md)** - Current v1.2 roadmap
 
 ---
 

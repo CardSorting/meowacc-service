@@ -4,13 +4,13 @@
 
 This document outlines how to incorporate **ComfyUI** and **AIDreamBees** as containerized services that users can deploy privately for their instances within the decentralized compute cluster platform. These services extend the platform's capabilities by providing specialized AI inference workflows and management interfaces.
 
-> **Note**: For detailed information about the container orchestrator that manages these services, see [CONTAINER_ORCHESTRATOR.md](./CONTAINER_ORCHESTRATOR.md).
+> **Note**: For detailed information about the container orchestrator that manages these services, see [Container Orchestrator](../architecture/CONTAINER_ORCHESTRATOR.md).
 
 ### Service Roles
 
 - **ComfyUI**: The inference engine that executes AI workflows and generates images
 - **AIDreamBees**: The whitelabel server that provides user interfaces, workflow management, and API endpoints
-- **Container Orchestrator**: Manages the lifecycle, scaling, and health of both services (see [CONTAINER_ORCHESTRATOR.md](./CONTAINER_ORCHESTRATOR.md))
+- **Container Orchestrator**: Manages the lifecycle, scaling, and health of both services (see [Container Orchestrator](../architecture/CONTAINER_ORCHESTRATOR.md))
 
 ## Table of Contents
 
@@ -82,7 +82,7 @@ This document outlines how to incorporate **ComfyUI** and **AIDreamBees** as con
    - Handles service deployment, scaling, and health monitoring
    - Integrates with Solana program for on-chain coordination
    - Manages resource allocation and load balancing
-   - **Role**: Container lifecycle management (see [CONTAINER_ORCHESTRATOR.md](./CONTAINER_ORCHESTRATOR.md))
+   - **Role**: Container lifecycle management (see [Container Orchestrator](../architecture/CONTAINER_ORCHESTRATOR.md))
 
 4. **Decentralized Compute Cluster**: Platform orchestration
    - Manages job matching and execution
@@ -1093,9 +1093,9 @@ The architecture supports multiple deployment strategies, from provider-side co-
 
 ## Additional Resources
 
-- **[Container Orchestrator](./CONTAINER_ORCHESTRATOR.md)** - Detailed orchestrator architecture and implementation
+- **[Container Orchestrator](../architecture/CONTAINER_ORCHESTRATOR.md)** - Detailed orchestrator architecture and implementation
 - [ComfyUI Documentation](https://github.com/comfyanonymous/ComfyUI)
-- [AIDreamBees Backend README](../AIDreamBees/backend/README.md)
-- [Platform Architecture](./MODAL_MIRROR_ARCHITECTURE.md)
-- [Platform Features](./FEATURES.md)
+- [AIDreamBees Backend README](../../AIDreamBees/backend/README.md)
+- [Platform Architecture](../architecture/MODAL_MIRROR_ARCHITECTURE.md)
+- [Platform Features](../architecture/FEATURES.md)
 

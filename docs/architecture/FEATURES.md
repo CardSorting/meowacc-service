@@ -177,5 +177,5 @@ result = app.generate_image.remote("A beautiful sunset")
 
 ---
 
-*For detailed architecture, see [MODAL_MIRROR_ARCHITECTURE.md](./MODAL_MIRROR_ARCHITECTURE.md)*
+*For detailed architecture, see [Modal Mirror Architecture](./MODAL_MIRROR_ARCHITECTURE.md)*
 

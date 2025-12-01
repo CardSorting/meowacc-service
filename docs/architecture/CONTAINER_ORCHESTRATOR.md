@@ -4,7 +4,7 @@
 
 The Container Orchestrator is a core component of the decentralized compute cluster platform that manages the lifecycle of containerized services, specifically **ComfyUI** (inference engine) and **AIDreamBees** (whitelabel server). It provides intelligent scheduling, scaling, health monitoring, and integration with the Solana-based on-chain orchestration system.
 
-> **Note**: For integration with Google Cloud Run, see [SOLANA_CLOUDRUN_INTEGRATION.md](./SOLANA_CLOUDRUN_INTEGRATION.md) which provides seamless coordination between Solana blockchain and Cloud Run serverless containers.
+> **Note**: For integration with Google Cloud Run, see [Solana-Cloud Run Integration](../integration/SOLANA_CLOUDRUN_INTEGRATION.md) which provides seamless coordination between Solana blockchain and Cloud Run serverless containers.
 
 ## Table of Contents
 

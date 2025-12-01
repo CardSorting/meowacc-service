@@ -45,16 +45,22 @@ def generate_image(prompt: str):
 
 ## Documentation
 
-### Quick Reference
-- **[FEATURES.md](./FEATURES.md)** - Feature summary
-- **[V1.2_FEATURES.md](./V1.2_FEATURES.md)** - ⭐ **v1.2 Achievable Features** (Quick Summary)
-- **[V1.2_ROADMAP.md](./V1.2_ROADMAP.md)** - ⭐ **v1.2 Detailed Roadmap** (Planning)
+📚 **Full documentation is available in the [docs/](./docs/) directory.**
+
+### Quick Start
+- **[Documentation Index](./docs/README.md)** - Complete documentation index and guide
+- **[Version 1.2 Features](./docs/roadmap/V1.2_FEATURES.md)** - ⭐ **v1.2 Achievable Features** (Quick Summary)
+- **[Version 1.2 Roadmap](./docs/roadmap/V1.2_ROADMAP.md)** - ⭐ **v1.2 Detailed Roadmap** (Planning)
 
 ### Architecture
-- **[MODAL_MIRROR_ARCHITECTURE.md](./MODAL_MIRROR_ARCHITECTURE.md)** - ⭐ **NEW**: World-class Modal mirror architecture with direct HuggingFace/CivitAI integration
-- **[SOLANA_CLOUDRUN_INTEGRATION.md](./SOLANA_CLOUDRUN_INTEGRATION.md)** - ⭐ **NEW**: Seamless coordination between Solana blockchain and Google Cloud Run
-- **[CONTAINER_ORCHESTRATOR.md](./CONTAINER_ORCHESTRATOR.md)** - Container orchestrator for ComfyUI and AIDreamBees services
-- **[CONTAINERIZED_SERVICES_INTEGRATION.md](./CONTAINERIZED_SERVICES_INTEGRATION.md)** - Integration guide for containerized services
+- **[Modal Mirror Architecture](./docs/architecture/MODAL_MIRROR_ARCHITECTURE.md)** - ⭐ **World-class Modal mirror architecture** with direct HuggingFace/CivitAI integration
+- **[Features Overview](./docs/architecture/FEATURES.md)** - Complete feature summary and capabilities
+- **[Container Orchestrator](./docs/architecture/CONTAINER_ORCHESTRATOR.md)** - Container orchestrator for ComfyUI and AIDreamBees services
+
+### Integration
+- **[Solana-Cloud Run Integration](./docs/integration/SOLANA_CLOUDRUN_INTEGRATION.md)** - ⭐ **Seamless coordination** between Solana blockchain and Google Cloud Run
+- **[Containerized Services Integration](./docs/integration/CONTAINERIZED_SERVICES_INTEGRATION.md)** - Integration guide for containerized services
+- **[Payment & Cost Coordination](./docs/integration/PAYMENT_COST_COORDINATION.md)** - ⭐ **Payment and cost coordination** system for server containers with user accountability
 
 ### Legacy Documentation
 - **[docs/legacy/](./docs/legacy/)** - Legacy documentation (ARCHITECTURE.md, PLAN.md, etc.) - kept for reference only
@@ -102,15 +108,19 @@ decentralized_compute_cluster/
 ├── client-sdk/               # Python/TypeScript SDK - Modal-compatible API
 ├── web-ui/                   # Next.js web interface - dashboard
 └── docs/                     # Documentation
-    ├── legacy/               # Legacy documentation
-    └── ...
+    ├── README.md             # Documentation index
+    ├── architecture/         # Architecture documentation
+    ├── integration/           # Integration guides
+    ├── deployment/            # Deployment guides
+    ├── roadmap/              # Roadmap and planning
+    └── legacy/               # Legacy documentation
 ```
 
 ## Current Status: Version 1.2 Planning
 
 We're currently planning **Version 1.2** with a focus on core MVP features. See:
-- **[V1.2_ROADMAP.md](./V1.2_ROADMAP.md)** - Detailed roadmap and priorities
-- **[V1.2_FEATURES.md](./V1.2_FEATURES.md)** - Quick feature summary
+- **[Version 1.2 Roadmap](./docs/roadmap/V1.2_ROADMAP.md)** - Detailed roadmap and priorities
+- **[Version 1.2 Features](./docs/roadmap/V1.2_FEATURES.md)** - Quick feature summary
 
 **v1.2 Target**: 10-13 core features for functional MVP
 - Basic Modal-compatible API
