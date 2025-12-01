@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document outlines how to incorporate **ComfyUI** and **AIDreamBees** as containerized services that users can deploy privately for their instances within the decentralized compute cluster platform. These services extend the platform's capabilities by providing specialized AI inference workflows and management interfaces.
+This document outlines how to incorporate **ComfyUI**, **AIDreamBees**, and **Workflow Editor** (optional) as containerized services that users can deploy privately for their instances within the decentralized compute cluster platform. These services extend the platform's capabilities by providing specialized AI inference workflows and management interfaces.
 
 > **Note**: For detailed information about the container orchestrator that manages these services, see [Container Orchestrator](../architecture/CONTAINER_ORCHESTRATOR.md).
 
@@ -10,14 +10,16 @@ This document outlines how to incorporate **ComfyUI** and **AIDreamBees** as con
 
 - **ComfyUI**: The inference engine that executes AI workflows and generates images
 - **AIDreamBees**: The whitelabel server that provides user interfaces, workflow management, and API endpoints
-- **Container Orchestrator**: Manages the lifecycle, scaling, and health of both services (see [Container Orchestrator](../architecture/CONTAINER_ORCHESTRATOR.md))
+- **Workflow Editor** (Optional): Modern React-based frontend for visual workflow building and editing
+- **Container Orchestrator**: Manages the lifecycle, scaling, and health of containerized services (see [Container Orchestrator](../architecture/CONTAINER_ORCHESTRATOR.md))
 
 ## Table of Contents
 
 1. [Architecture Overview](#architecture-overview)
 2. [ComfyUI Integration](#comfyui-integration)
 3. [AIDreamBees Integration](#aidreambees-integration)
-4. [Deployment Strategies](#deployment-strategies)
+4. [Workflow Editor Integration (Optional)](#workflow-editor-integration-optional)
+5. [Deployment Strategies](#deployment-strategies)
 5. [Service Orchestration](#service-orchestration)
 6. [Configuration & Environment](#configuration--environment)
 7. [Integration Patterns](#integration-patterns)
@@ -61,6 +63,15 @@ This document outlines how to incorporate **ComfyUI** and **AIDreamBees** as con
 │  │  └──────────────┘  └──────────────┘         │           │
 │  └─────────────────────────────────────────────┘           │
 │                                                               │
+│  ┌──────────────────────────────────────────┐              │
+│  │  Frontend Services (Optional)            │              │
+│  │  ┌──────────────┐                        │              │
+│  │  │  Workflow    │                        │              │
+│  │  │  Editor      │                        │              │
+│  │  │  (CDN/Static)│                        │              │
+│  │  └──────────────┘                        │              │
+│  └──────────────────────────────────────────┘              │
+│                                                               │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -78,7 +89,14 @@ This document outlines how to incorporate **ComfyUI** and **AIDreamBees** as con
    - Integrates with ComfyUI and external AI services
    - **Role**: User-facing whitelabel server
 
-3. **Container Orchestrator**: Manages container lifecycle and orchestration
+3. **Workflow Editor (Optional - Whitelabel Frontend)**: Modern React-based node editor
+   - Visual workflow builder with drag-and-drop interface
+   - Standalone frontend (runs on separate subdomain)
+   - Communicates with AIDreamBees backend via REST API
+   - Built with React, TypeScript, React Flow, and Tailwind CSS
+   - **Role**: Optional visual workflow editor frontend
+
+4. **Container Orchestrator**: Manages container lifecycle and orchestration
    - Handles service deployment, scaling, and health monitoring
    - Integrates with Solana program for on-chain coordination
    - Manages resource allocation and load balancing
@@ -517,6 +535,287 @@ networks:
   compute_cluster_network:
     external: true
 ```
+
+---
+
+## Workflow Editor Integration (Optional)
+
+### Overview
+
+The Workflow Editor is an **optional** modern React-based frontend application that provides a visual node-based interface for building and editing ComfyUI workflows. It runs as a standalone frontend service, typically deployed to **Google Cloud Run** for serverless hosting, and communicates with the AIDreamBees backend via REST API.
+
+**Key Features:**
+- 🎨 Modern UI built with React 18, TypeScript, and Tailwind CSS
+- 🔄 React Flow-based node editor with smooth interactions
+- 🎯 Full ComfyUI workflow format compatibility
+- ☁️ **Cloud Run deployment** - Serverless hosting with automatic scaling
+- ⚡ Real-time workflow execution
+- 💾 Export/import workflows as JSON
+
+> **Quick Start**: For step-by-step Cloud Run deployment, see [Integrate Workflow Editor](../tasks/04-integrate/INTEGRATE_WORKFLOW_EDITOR.md)
+
+### Architecture
+
+```
+┌─────────────────────────────────────────┐
+│  Workflow Editor (Frontend)             │
+│  - React + TypeScript                   │
+│  - React Flow (Node Editor)             │
+│  - Tailwind CSS                         │
+│  - Deployed on Cloud Run (Serverless)   │
+└──────────────┬──────────────────────────┘
+               │ REST API
+               │ (CORS-enabled)
+               ▼
+┌─────────────────────────────────────────┐
+│  AIDreamBees Backend                    │
+│  - Django REST API                     │
+│  - Workflow Management                 │
+│  - Authentication (JWT)                │
+└──────────────┬──────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────┐
+│  ComfyUI (Inference Engine)            │
+│  - Workflow Execution                  │
+│  - Image Generation                     │
+└─────────────────────────────────────────┘
+```
+
+### Containerization Strategy
+
+The Workflow Editor is a static frontend application. **Google Cloud Run is the recommended deployment method** for production use, providing serverless hosting with automatic scaling.
+
+#### Option 1: Google Cloud Run (Recommended for Production)
+
+Deploy to Cloud Run for serverless hosting with automatic scaling:
+
+```dockerfile
+# Multi-stage build for Cloud Run
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# Copy package files
+COPY package.json package-lock.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy source files
+COPY . .
+
+# Build argument for API URL
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+
+# Build the application
+RUN npm run build
+
+# Stage 2: Production with Nginx
+FROM nginx:alpine
+
+# Copy built assets from builder
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Create nginx config for Cloud Run (uses PORT env var)
+RUN echo 'server { \
+    listen ${PORT}; \
+    server_name _; \
+    root /usr/share/nginx/html; \
+    index index.html; \
+    location / { \
+        try_files $uri $uri/ /index.html; \
+    } \
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2)$ { \
+        expires 1y; \
+        add_header Cache-Control "public, immutable"; \
+    } \
+    location /health { \
+        access_log off; \
+        return 200 "healthy\n"; \
+        add_header Content-Type text/plain; \
+    } \
+}' > /etc/nginx/conf.d/default.conf
+
+# Cloud Run uses PORT environment variable
+ENV PORT=8080
+EXPOSE 8080
+
+# Start nginx with PORT from environment
+CMD sh -c "sed -i 's/listen \${PORT}/listen '"'"'$PORT'"'"'/g' /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"
+```
+
+**Deploy to Cloud Run:**
+
+```bash
+# Build and push image
+docker build \
+  --build-arg VITE_API_BASE_URL=https://aidreambees-XXXXX.run.app \
+  -t gcr.io/YOUR_PROJECT_ID/workflow-editor:latest \
+  .
+
+docker push gcr.io/YOUR_PROJECT_ID/workflow-editor:latest
+
+# Deploy to Cloud Run
+gcloud run deploy workflow-editor \
+  --image gcr.io/YOUR_PROJECT_ID/workflow-editor:latest \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --memory 512Mi \
+  --cpu 1 \
+  --max-instances 10 \
+  --min-instances 0
+```
+
+**Benefits:**
+- ✅ Automatic scaling (scale to zero when idle)
+- ✅ Pay only for traffic
+- ✅ Built-in SSL and CDN
+- ✅ Easy integration with other Cloud Run services
+- ✅ High availability
+
+#### Option 2: Docker Compose (Self-Hosted)
+
+For self-hosted deployments:
+
+```yaml
+version: '3.8'
+
+services:
+  workflow-editor:
+    build:
+      context: /path/to/workflow-editor
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${API_BASE_URL}
+    ports:
+      - "3000:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - compute_cluster_network
+    depends_on:
+      - aidreambees
+
+networks:
+  compute_cluster_network:
+    external: true
+```
+
+#### Option 3: CDN/Static Hosting (Alternative)
+
+For alternative hosting options:
+- **Vercel** (instant deployment, automatic CDN)
+- **Netlify** (instant deployment, automatic CDN)
+- **CloudFront** (AWS)
+- **Cloudflare Pages** (free tier available)
+
+### Integration with AIDreamBees
+
+#### Backend API Endpoints
+
+The Workflow Editor communicates with AIDreamBees via these endpoints:
+
+```python
+# backend/apps/workflows/urls.py
+urlpatterns = [
+    path('api/workflows/node-types/', views.get_node_types, name='node-types'),
+    path('api/workflows/validate/', views.validate_workflow, name='validate'),
+    path('api/workflows/execute-visual/', views.execute_visual_workflow, name='execute-visual'),
+    path('api/workflows/convert/visual-to-comfy/', views.convert_visual_to_comfy, name='convert'),
+    path('api/workflows/task-status/<task_id>/', views.get_task_status, name='task-status'),
+]
+```
+
+#### CORS Configuration
+
+Ensure Django backend allows the Cloud Run frontend URL:
+
+```python
+# backend/config/settings/production.py
+CORS_ALLOWED_ORIGINS = [
+    "https://workflow-editor-XXXXX.run.app",  # Cloud Run URL
+    "https://editor.yourdomain.com",  # Custom domain if configured
+    "https://yourdomain.com",
+]
+
+CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://workflow-editor-XXXXX.run.app",  # Cloud Run URL
+    "https://editor.yourdomain.com",  # Custom domain if configured
+]
+```
+
+### Environment Configuration
+
+#### Development
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+#### Production
+
+```env
+VITE_API_BASE_URL=https://yourdomain.com
+```
+
+### Deployment Checklist
+
+- [ ] Build static assets with correct `VITE_API_BASE_URL`
+- [ ] Create Cloud Run Dockerfile
+- [ ] Build and push Docker image to GCR
+- [ ] Deploy to Cloud Run
+- [ ] Get Cloud Run service URL
+- [ ] Configure CORS in Django backend with Cloud Run URL
+- [ ] Test health endpoint
+- [ ] Test API connectivity
+- [ ] Verify authentication flow
+- [ ] Test workflow execution
+- [ ] Configure custom domain (optional)
+- [ ] Set up Cloud Build for automated deployments (optional)
+
+### Service Registration (Optional)
+
+If using the container orchestrator, register the frontend service:
+
+```python
+from inference_api.services import register_frontend_service
+
+register_frontend_service(
+    name="workflow-editor",
+    endpoint="https://editor.yourdomain.com",
+    type="frontend",
+    backend_service="aidreambees",
+    capabilities=["workflow_editing", "visual_builder", "workflow_execution"]
+)
+```
+
+### Benefits of Optional Deployment
+
+1. **Flexibility**: Deploy only if you need visual workflow editing
+2. **Separation of Concerns**: Frontend separate from backend
+3. **Scalability**: Static frontend can be served via CDN globally
+4. **Cost Efficiency**: Can use free-tier CDN hosting (Vercel/Netlify)
+5. **Easy Updates**: Frontend updates don't require backend redeployment
+
+### When to Deploy
+
+**Deploy Workflow Editor if:**
+- ✅ You want a visual workflow builder interface
+- ✅ Users need to create/edit workflows visually
+- ✅ You want to provide a modern, user-friendly UI
+- ✅ You have a subdomain available for frontend
+
+**Skip Workflow Editor if:**
+- ❌ You only need programmatic API access
+- ❌ Users will use ComfyUI directly
+- ❌ You prefer minimal deployment footprint
+- ❌ You're using AIDreamBees built-in UI only
 
 ---
 

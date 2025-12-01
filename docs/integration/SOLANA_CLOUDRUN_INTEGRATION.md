@@ -859,6 +859,8 @@ app.listen(port, () => {
 
 ## Deployment
 
+> **Quick Start**: For step-by-step deployment instructions, see [Deploy to Cloud Run](../tasks/03-deploy/DEPLOY_TO_CLOUDRUN.md)
+
 ### Cloud Run Deployment
 
 ```yaml

@@ -39,10 +39,12 @@ The Container Orchestrator is a core component of the decentralized compute clus
 │         ▼                            ▼                       │
 │  ┌──────────────────────────────────────────┐              │
 │  │      Container Runtime Manager           │              │
-│  │  ┌──────────────┐  ┌──────────────┐      │              │
-│  │  │ ComfyUI     │  │ AIDreamBees  │      │              │
-│  │  │ Manager     │  │ Manager      │      │              │
-│  │  └──────────────┘  └──────────────┘      │              │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐ │
+│  │  │ ComfyUI     │  │ AIDreamBees  │  │ Workflow     │ │
+│  │  │ Manager     │  │ Manager      │  │ Editor       │ │
+│  │  │             │  │              │  │ Manager      │ │
+│  │  │             │  │              │  │ (Optional)   │ │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘ │
 │  └──────────────────────────────────────────┘              │
 │         │                                                    │
 │         ▼                                                    │
@@ -52,6 +54,15 @@ The Container Orchestrator is a core component of the decentralized compute clus
 │  │  │ ComfyUI      │  │ AIDreamBees  │      │              │
 │  │  │ Containers   │  │ Containers   │      │              │
 │  │  └──────────────┘  └──────────────┘      │              │
+│  └──────────────────────────────────────────┘              │
+│                                                               │
+│  ┌──────────────────────────────────────────┐              │
+│  │      Frontend Deployment (Optional)      │              │
+│  │  ┌──────────────┐                        │              │
+│  │  │ Workflow     │                        │              │
+│  │  │ Editor       │                        │              │
+│  │  │ (CDN/Static)│                        │              │
+│  │  └──────────────┘                        │              │
 │  └──────────────────────────────────────────┘              │
 │                                                               │
 └─────────────────────────────────────────────────────────────┘
@@ -79,8 +90,15 @@ The Container Orchestrator is a core component of the decentralized compute clus
    - Stateful service (requires database)
    - Lower resource requirements (CPU-focused)
 
-3. **Container Orchestrator**
-   - Manages lifecycle of both services
+3. **Workflow Editor (Optional - Whitelabel Frontend)**
+   - Modern React-based node editor for ComfyUI workflows
+   - Standalone frontend application (runs on separate subdomain)
+   - Visual workflow builder with drag-and-drop interface
+   - Communicates with AIDreamBees backend via REST API
+   - Stateless frontend (can be deployed via CDN)
+
+4. **Container Orchestrator**
+   - Manages lifecycle of containerized services
    - Handles scaling, health checks, resource allocation
    - Integrates with Solana program for on-chain coordination
    - Provides service discovery and routing

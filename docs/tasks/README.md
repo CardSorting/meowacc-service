@@ -19,13 +19,15 @@ This directory contains **action-oriented** documentation organized by **what yo
 ### 03. Deploy & Run
 **Goal**: Deploy your services and run inference jobs
 - [Deploy Functions](./03-deploy/DEPLOY_FUNCTIONS.md) - Deploying inference functions
-- [Deploy Containerized Services](./03-deploy/DEPLOY_CONTAINERIZED_SERVICES.md) - Deploying ComfyUI/AIDreamBees
+- [Deploy Containerized Services](./03-deploy/DEPLOY_CONTAINERIZED_SERVICES.md) - Deploying ComfyUI/AIDreamBees (Docker)
+- [Deploy to Cloud Run](./03-deploy/DEPLOY_TO_CLOUDRUN.md) - ⭐ Serverless deployment to Google Cloud Run
 - [Run Inference Jobs](./03-deploy/RUN_INFERENCE_JOBS.md) - Executing inference tasks
 
 ### 04. Integrate Services
 **Goal**: Integrate external services and platforms
 - [Integrate ComfyUI](./04-integrate/INTEGRATE_COMFYUI.md) - Integrating ComfyUI as containerized service
 - [Integrate AIDreamBees](./04-integrate/INTEGRATE_AIDREAMBEES.md) - Integrating AIDreamBees whitelabel server
+- [Integrate Workflow Editor (Optional)](./04-integrate/INTEGRATE_WORKFLOW_EDITOR.md) - Deploying optional whitelabel frontend
 - [Setup Solana-Cloud Run Integration](./04-integrate/SETUP_SOLANA_CLOUDRUN.md) - Coordinating Solana with Cloud Run
 - [Setup Payment System](./04-integrate/SETUP_PAYMENT_SYSTEM.md) - Configuring payment and cost coordination
 
@@ -62,6 +64,8 @@ This directory contains **action-oriented** documentation organized by **what yo
     ↓
 04-integrate/INTEGRATE_AIDREAMBEES.md
     ↓
+04-integrate/INTEGRATE_WORKFLOW_EDITOR.md (Optional)
+    ↓
 04-integrate/SETUP_SOLANA_CLOUDRUN.md
     ↓
 03-deploy/DEPLOY_CONTAINERIZED_SERVICES.md
@@ -72,6 +76,8 @@ This directory contains **action-oriented** documentation organized by **what yo
 02-build/BUILD_WORKFLOWS.md
     ↓
 03-deploy/DEPLOY_FUNCTIONS.md
+    ↓
+03-deploy/DEPLOY_TO_CLOUDRUN.md (or DEPLOY_CONTAINERIZED_SERVICES.md)
     ↓
 04-integrate/SETUP_PAYMENT_SYSTEM.md
     ↓
@@ -117,10 +123,12 @@ tasks/
 ├── 03-deploy/             # Deployment tasks
 │   ├── DEPLOY_FUNCTIONS.md
 │   ├── DEPLOY_CONTAINERIZED_SERVICES.md
+│   ├── DEPLOY_TO_CLOUDRUN.md ⭐
 │   └── RUN_INFERENCE_JOBS.md
 ├── 04-integrate/           # Service integration tasks
 │   ├── INTEGRATE_COMFYUI.md
 │   ├── INTEGRATE_AIDREAMBEES.md
+│   ├── INTEGRATE_WORKFLOW_EDITOR.md (Optional)
 │   ├── SETUP_SOLANA_CLOUDRUN.md
 │   └── SETUP_PAYMENT_SYSTEM.md
 ├── 05-manage/              # Management and monitoring tasks

@@ -122,7 +122,8 @@ See [Version 1.2 Roadmap](./roadmap/V1.2_ROADMAP.md) for detailed planning.
 **Setting Up Services**
 1. [Integrate ComfyUI](./tasks/04-integrate/INTEGRATE_COMFYUI.md)
 2. [Setup Payment System](./tasks/04-integrate/SETUP_PAYMENT_SYSTEM.md)
-3. [Deploy Containerized Services](./tasks/03-deploy/DEPLOY_CONTAINERIZED_SERVICES.md)
+3. [Deploy to Cloud Run](./tasks/03-deploy/DEPLOY_TO_CLOUDRUN.md) - ⭐ Serverless deployment (recommended)
+4. [Deploy Containerized Services](./tasks/03-deploy/DEPLOY_CONTAINERIZED_SERVICES.md) - Docker deployment
 
 **Managing Production**
 1. [Manage Costs](./tasks/05-manage/MANAGE_COSTS.md)
