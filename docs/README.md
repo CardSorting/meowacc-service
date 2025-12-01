@@ -107,6 +107,7 @@ See [Version 1.2 Roadmap](./roadmap/V1.2_ROADMAP.md) for detailed planning.
 - [Solana-Cloud Run Integration](./integration/SOLANA_CLOUDRUN_INTEGRATION.md)
 - [Containerized Services](./integration/CONTAINERIZED_SERVICES_INTEGRATION.md)
 - [Payment & Cost Coordination](./integration/PAYMENT_COST_COORDINATION.md)
+- [Dynamic CORS Handling](./integration/DYNAMIC_CORS_HANDLING.md) - ⭐ Handle CORS for on-demand deployments
 
 **Planning & Roadmap**
 - [Version 1.2 Features](./roadmap/V1.2_FEATURES.md)

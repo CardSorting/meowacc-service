@@ -436,15 +436,20 @@ await registry.register_service(
 
 ### Step 2: Configure CORS
 
-Update AIDreamBees settings to allow Cloud Run domains:
+For on-demand Cloud Run deployments, use **dynamic CORS handling**:
+
+**Quick Setup**:
 
 ```python
 # backend/config/settings/production.py
-CORS_ALLOWED_ORIGINS = [
-    "https://workflow-editor-XXXXX.run.app",
-    "https://yourdomain.com",
+# Allow all Cloud Run URLs matching pattern
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.run\.app$",  # All Cloud Run services
+    r"^https://.*\.yourdomain\.com$",  # Custom domains
 ]
 ```
+
+**For detailed CORS configuration**, see **[Dynamic CORS Handling](../../integration/DYNAMIC_CORS_HANDLING.md)**.
 
 **Status**: [ ] CORS configured
 

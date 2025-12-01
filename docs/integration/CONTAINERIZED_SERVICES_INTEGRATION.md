@@ -732,23 +732,29 @@ urlpatterns = [
 
 #### CORS Configuration
 
-Ensure Django backend allows the Cloud Run frontend URL:
+For on-demand Cloud Run deployments, use **dynamic CORS handling** instead of static URLs:
 
 ```python
 # backend/config/settings/production.py
-CORS_ALLOWED_ORIGINS = [
-    "https://workflow-editor-XXXXX.run.app",  # Cloud Run URL
-    "https://editor.yourdomain.com",  # Custom domain if configured
-    "https://yourdomain.com",
+# Pattern-based CORS for dynamic Cloud Run URLs
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.run\.app$",  # All Cloud Run services
+    r"^https://.*\.yourdomain\.com$",  # Custom domains
 ]
 
 CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://workflow-editor-XXXXX.run.app",  # Cloud Run URL
-    "https://editor.yourdomain.com",  # Custom domain if configured
+    r"^https://.*\.run\.app$",
+    r"^https://.*\.yourdomain\.com$",
 ]
 ```
+
+> **Important**: For production deployments with security requirements, see **[Dynamic CORS Handling](./DYNAMIC_CORS_HANDLING.md)** for:
+> - Pattern-based CORS (fast, simple)
+> - Service registry integration (most secure)
+> - Dynamic CORS middleware
+> - Security best practices
 
 ### Environment Configuration
 

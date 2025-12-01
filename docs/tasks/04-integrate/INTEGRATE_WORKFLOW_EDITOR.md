@@ -209,20 +209,29 @@ echo "Workflow Editor URL: $WORKFLOW_EDITOR_URL"
 
 ### Step 6: Configure Backend CORS
 
-Update AIDreamBees Django settings to allow the Cloud Run frontend:
+For on-demand Cloud Run deployments, use **dynamic CORS handling** instead of static configuration.
+
+**Quick Setup (Pattern-Based)**:
 
 ```python
 # backend/config/settings/production.py
-CORS_ALLOWED_ORIGINS = [
-    "https://workflow-editor-XXXXX.run.app",  # Cloud Run URL
-    "https://yourdomain.com",  # Custom domain if configured
+# Allow all Cloud Run URLs matching pattern
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.run\.app$",  # All Cloud Run services
+    r"^https://.*\.yourdomain\.com$",  # Custom domains
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://workflow-editor-XXXXX.run.app",
-    "https://yourdomain.com",
+    r"^https://.*\.run\.app$",
+    r"^https://.*\.yourdomain\.com$",
 ]
 ```
+
+**For Production (Recommended)**: See **[Dynamic CORS Handling](../../integration/DYNAMIC_CORS_HANDLING.md)** for:
+- Pattern-based CORS (fast, simple)
+- Service registry integration (most secure)
+- Dynamic CORS middleware
+- Security best practices
 
 **Status**: [ ] CORS configured
 
@@ -444,9 +453,11 @@ gcloud run services describe workflow-editor \
 ### CORS Errors
 **Problem**: Browser blocks API requests  
 **Solution**: 
-- Verify `CORS_ALLOWED_ORIGINS` includes Cloud Run URL
-- Check `CSRF_TRUSTED_ORIGINS` includes Cloud Run URL
+- Use pattern-based CORS for dynamic Cloud Run URLs (see [Dynamic CORS Handling](../../integration/DYNAMIC_CORS_HANDLING.md))
+- Verify `CORS_ALLOWED_ORIGIN_REGEXES` includes Cloud Run pattern
+- Check `CSRF_TRUSTED_ORIGINS` includes Cloud Run pattern
 - Verify AIDreamBees backend is accessible
+- Review CORS middleware logs for validation failures
 
 ### Authentication Not Working
 **Problem**: Login fails or tokens not working  
@@ -535,6 +546,7 @@ After integration:
 ## Related Documentation
 
 - **[Deploy to Cloud Run](../03-deploy/DEPLOY_TO_CLOUDRUN.md)** - Complete Cloud Run deployment guide
+- **[Dynamic CORS Handling](../../integration/DYNAMIC_CORS_HANDLING.md)** - Handle CORS for on-demand deployments
 - **[Containerized Services Integration](../../integration/CONTAINERIZED_SERVICES_INTEGRATION.md)** - Detailed integration guide
 - **[Solana-Cloud Run Integration](../../integration/SOLANA_CLOUDRUN_INTEGRATION.md)** - Cloud Run integration architecture
 - **[Workflow Editor README](/Users/bozoegg/Desktop/workflow-editor/README.md)** - Frontend documentation
