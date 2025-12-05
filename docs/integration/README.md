@@ -90,6 +90,8 @@ inference-cli dashboard
 
 | Document | Purpose | Status |
 |----------|---------|--------|
+| **[Solana Container Domain Mapping](./SOLANA_CONTAINER_DOMAIN_MAPPING.md)** | ⭐ Expose containers via SNS domains (decentralized) | ✅ Recommended |
+| **[Technical Handoff Document](./SOLANA_CONTAINER_DOMAIN_MAPPING_HANDOFF.md)** | ⭐ Engineering spec & PM overview | ✅ For Implementation |
 | **[Solana-Cloud Run Integration](./SOLANA_CLOUDRUN_INTEGRATION.md)** | Blockchain and Cloud Run coordination | Optional |
 | **[Containerized Services](./CONTAINERIZED_SERVICES_INTEGRATION.md)** | ComfyUI and service integration | Optional |
 | **[Dynamic CORS Handling](./DYNAMIC_CORS_HANDLING.md)** | CORS configuration | Optional |
@@ -314,7 +316,8 @@ docs/integration/
 ├── Experimental Model
 │   └── ANONYMOUS_INFERENCE_PROVIDING.md  # ⭐ Current focus
 │
-└── Service Integration (Optional)
+└── Service Integration
+    ├── SOLANA_CONTAINER_DOMAIN_MAPPING.md  # ⭐ Decentralized container exposure
     ├── SOLANA_CLOUDRUN_INTEGRATION.md
     ├── CONTAINERIZED_SERVICES_INTEGRATION.md
     └── DYNAMIC_CORS_HANDLING.md
