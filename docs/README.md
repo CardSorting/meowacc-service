@@ -68,10 +68,6 @@ inference-cli provider start --gpu A100 --min-price 0.01
 - **[Features Overview](./architecture/FEATURES.md)** - Complete feature summary
 - **[Hands-Free Developer Experience](./architecture/HANDS_FREE_DEVELOPER_EXPERIENCE.md)** - Zero-config developer experience
 
-### Legacy Architecture (Pre-Decentralization)
-- **[System Architecture Overview](./tasks-mvp/SYSTEM_ARCHITECTURE.md)** - Original centralized architecture
-- **[Coordination Layer](./tasks-mvp/COORDINATION_LAYER.md)** - Original coordination architecture
-- **[Container Orchestrator](./architecture/CONTAINER_ORCHESTRATOR.md)** - Container services (optional)
 
 ## 🔗 Integration
 
@@ -79,10 +75,8 @@ inference-cli provider start --gpu A100 --min-price 0.01
 - **[Solana-Cloud Run Integration](./integration/SOLANA_CLOUDRUN_INTEGRATION.md)** - Blockchain and serverless coordination (optional)
 - **[Containerized Services](./integration/CONTAINERIZED_SERVICES_INTEGRATION.md)** - ComfyUI and service integration (optional)
 
-### Payment & Cost Management
-- **[Layered Payment Approach](./integration/LAYERED_PAYMENT_APPROACH.md)** - Three-layer payment architecture
-- **[Coinbase Payment Comparison](./integration/COINBASE_PAYMENT_COMPARISON.md)** - Payment options comparison
-- **[Coordination-Payment Integration](./integration/COORDINATION_PAYMENT_INTEGRATION.md)** - How payments work with coordination
+### Experimental Model
+- **[Anonymous Inference Providing](./integration/ANONYMOUS_INFERENCE_PROVIDING.md)** - Experimental proof-of-concept (no payment, no rewards)
 
 ### ⚠️ Centralized Webapp (Legacy/Optional)
 > **Note**: These docs describe a centralized webapp approach which **contradicts decentralization**. 
@@ -111,10 +105,6 @@ inference-cli provider start --gpu A100 --min-price 0.01
 
 See **[SDK & CLI Core Strategy](./SDK_CLI_CORE_STRATEGY.md)** for focused implementation roadmap.
 
-### Legacy Documentation
-- **[Version 1.2 Features](./roadmap/V1.2_FEATURES.md)** - Legacy: Original v1.2 features
-- **[Version 1.2 Roadmap](./roadmap/V1.2_ROADMAP.md)** - Legacy: Original roadmap
-- **[Legacy Documentation](./legacy/)** - Historical documentation
 
 ## 📖 Documentation Structure
 
@@ -139,28 +129,12 @@ docs/
 │   ├── FEATURES.md
 │   └── CONTAINER_ORCHESTRATOR.md
 ├── integration/           # Integration guides
+│   ├── ANONYMOUS_INFERENCE_PROVIDING.md  # ⭐ Experimental model (no payment)
 │   ├── SOLANA_CLOUDRUN_INTEGRATION.md
 │   ├── CONTAINERIZED_SERVICES_INTEGRATION.md
-│   ├── LAYERED_PAYMENT_APPROACH.md  # ⭐ Current payment architecture
-│   ├── COINBASE_PAYMENT_COMPARISON.md
-│   ├── DJANGO_SAAS_WEBAPP_INVESTIGATION.md  # ⭐ Complete web app investigation
-│   ├── DJANGO_WEBAPP_QUICKSTART.md          # ⭐ 2-hour quick start guide
-│   └── WEBAPP_OPTIONS_COMPARISON.md         # Comparison of approaches
+│   └── DYNAMIC_CORS_HANDLING.md
 ├── deployment/            # Deployment guides
 │   └── (future deployment docs)
-├── roadmap/              # Roadmap and planning
-│   ├── V1.2_FEATURES.md
-│   └── V1.2_ROADMAP.md
-└── legacy/               # Legacy documentation
-    ├── ARCHITECTURE.md
-    ├── DOCS.md
-    ├── PLAN.md
-    ├── README.md
-    └── unachievable/     # Unachievable/aspirational features
-        ├── FEATURES_V1.md
-        ├── IMPLEMENTATION.md
-        ├── INFERENCE_FOCUSED_ARCHITECTURE.md
-        └── README.md
 ```
 
 ## 🎯 Current Status
@@ -219,9 +193,8 @@ docs/
 4. [Deploy Containerized Services](./tasks/03-deploy/DEPLOY_CONTAINERIZED_SERVICES.md) - Docker deployment
 
 **Managing Production**
-1. [Manage Costs](./tasks/05-manage/MANAGE_COSTS.md)
-2. [Monitor Services](./tasks/05-manage/MONITOR_SERVICES.md)
-3. Review [Layered Payment Approach](./integration/LAYERED_PAYMENT_APPROACH.md) - Current payment architecture
+1. [Monitor Services](./tasks/05-manage/MONITOR_SERVICES.md)
+2. Review [Anonymous Inference Providing](./integration/ANONYMOUS_INFERENCE_PROVIDING.md) - Experimental model
 
 **Planning Development**
 1. Review [Version 1.2 Roadmap](./roadmap/V1.2_ROADMAP.md)

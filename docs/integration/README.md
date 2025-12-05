@@ -94,13 +94,11 @@ inference-cli dashboard
 | **[Containerized Services](./CONTAINERIZED_SERVICES_INTEGRATION.md)** | ComfyUI and service integration | Optional |
 | **[Dynamic CORS Handling](./DYNAMIC_CORS_HANDLING.md)** | CORS configuration | Optional |
 
-### Payment Integration
+### Experimental Model
 
 | Document | Purpose | Status |
 |----------|---------|--------|
-| **[Layered Payment Approach](./LAYERED_PAYMENT_APPROACH.md)** | Three-layer payment architecture | Reference |
-| **[Coinbase Payment Comparison](./COINBASE_PAYMENT_COMPARISON.md)** | Payment options comparison | Reference |
-| **[Coordination-Payment Integration](./COORDINATION_PAYMENT_INTEGRATION.md)** | Payment coordination | Reference |
+| **[Anonymous Inference Providing](./ANONYMOUS_INFERENCE_PROVIDING.md)** | Experimental proof-of-concept (no payment, no rewards) | ⭐ Current Focus |
 
 ---
 
@@ -142,14 +140,10 @@ inference-cli generate --model runwayml/stable-diffusion-v1-5 --prompt "a sunset
 # Install CLI
 cargo install inference-cli
 
-# Start provider
+# Start provider (voluntary, no payment)
 inference-cli provider start \
   --gpu A100 \
-  --wallet ~/.inference_api/provider_wallet.json \
-  --min-price 0.01
-
-# Monitor earnings
-inference-cli provider earnings
+  --wallet ~/.inference_api/provider_wallet.json
 ```
 
 ### For Developers: Integrate into Application
@@ -246,10 +240,10 @@ Your Computer (SDK/CLI)
 3. Let SDK handle wallet/blockchain
 4. Your app stays decentralized
 
-### Path 4: Provider Node
+### Path 4: Provider Node (Experimental)
 1. Install CLI
-2. Start provider: `inference-cli provider start`
-3. Earn SOL automatically
+2. Start provider: `inference-cli provider start` (voluntary, no payment)
+3. Contribute compute to community
 4. Monitor: `inference-cli provider stats`
 
 ---
@@ -317,15 +311,13 @@ Or provide them a simple desktop app that uses the SDK internally.
 docs/integration/
 ├── README.md (this file)
 │
-├── Service Integration (Optional)
-│   ├── SOLANA_CLOUDRUN_INTEGRATION.md
-│   ├── CONTAINERIZED_SERVICES_INTEGRATION.md
-│   └── DYNAMIC_CORS_HANDLING.md
+├── Experimental Model
+│   └── ANONYMOUS_INFERENCE_PROVIDING.md  # ⭐ Current focus
 │
-└── Payment Integration (Reference)
-    ├── LAYERED_PAYMENT_APPROACH.md
-    ├── COINBASE_PAYMENT_COMPARISON.md
-    └── COORDINATION_PAYMENT_INTEGRATION.md
+└── Service Integration (Optional)
+    ├── SOLANA_CLOUDRUN_INTEGRATION.md
+    ├── CONTAINERIZED_SERVICES_INTEGRATION.md
+    └── DYNAMIC_CORS_HANDLING.md
 ```
 
 ---
